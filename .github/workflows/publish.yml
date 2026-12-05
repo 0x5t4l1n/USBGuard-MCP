@@ -1,0 +1,94 @@
+name: Publish
+# Publishes to PyPI with Trusted Publishing (OIDC). No API token or secret is used anywhere.
+# Runs ONLY when a GitHub release is explicitly published, and only after validation passes.
+on:
+  release:
+    types: [published]
+permissions: {}
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  verify:
+    name: Validate (tag, lint, types, tests, audit)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: true
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "${{ matrix.python }}"
+      - name: Release must be a stable release, tagged vX.Y.Z matching pyproject, on main
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          version=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "$TAG" = "v$version" || { echo "tag $TAG != v$version"; exit 1; }
+          test "$PRERELEASE" = "false" || { echo "pre-releases are not published to PyPI"; exit 1; }
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "tag is not on main"; exit 1; }
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest --cov
+      - run: uv run pip-audit
+  build:
+    name: Build and attach artifacts
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only to attach files to this release; no OIDC in this job
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv build
+      - name: Install wheel and sdist in clean environments and smoke-test MCP over STDIO
+        run: |
+          uv sync --locked
+          for kind in whl tar.gz; do
+            uv venv "v-$kind"
+            uv pip install --python "v-$kind/bin/python" dist/*.$kind
+            "v-$kind/bin/usbguard-mcp" --version
+          done
+          uv run python scripts/smoke_stdio.py "$PWD/v-whl/bin/usbguard-mcp"
+      - name: Checksums
+        run: cd dist && sha256sum * | tee SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+      - name: Attach artifacts and checksums to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "$REPO"
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/usbguard-mcp/
+    permissions:
+      id-token: write   # required for Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - run: rm -f dist/SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

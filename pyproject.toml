@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "usbguard-mcp"
+version = "0.1.0"
+description = "Intelligent USB security through the Model Context Protocol."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{name = "0x5t4l1n"}]
+dependencies = ["fastmcp>=4.2.7,<5", "pydantic>=2.12,<3"]
+keywords = ["mcp", "usbguard", "usb", "security", "linux", "model-context-protocol"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/0x5t4l1n/USBGuard-MCP"
+Documentation = "https://github.com/0x5t4l1n/USBGuard-MCP/tree/main/docs"
+Changelog = "https://github.com/0x5t4l1n/USBGuard-MCP/blob/main/CHANGELOG.md"
+Repository = "https://github.com/0x5t4l1n/USBGuard-MCP"
+Issues = "https://github.com/0x5t4l1n/USBGuard-MCP/issues"
+
+[project.scripts]
+usbguard-mcp = "usbguard_mcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/usbguard_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "examples", "README.md", "LICENSE", "CHANGELOG.md",
+           "SECURITY.md", "THIRD_PARTY_NOTICES.md", "pyproject.toml"]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "pytest-cov", "ruff", "mypy", "pip-audit"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I", "B", "UP"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra"
+filterwarnings = ["error::DeprecationWarning:usbguard_mcp"]
+markers = ["hardware: opt-in tests against the local daemon"]
+
+[tool.coverage.run]
+source = ["usbguard_mcp"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true

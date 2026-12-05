@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "usbguard": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["usbguard-mcp"]
+    }
+  }
+}

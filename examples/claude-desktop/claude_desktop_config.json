@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "usbguard": {
+      "command": "uvx",
+      "args": ["usbguard-mcp"]
+    }
+  }
+}

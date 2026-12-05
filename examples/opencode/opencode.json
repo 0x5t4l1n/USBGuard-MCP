@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "usbguard": {
+      "type": "local",
+      "command": ["uvx", "usbguard-mcp"],
+      "enabled": true
+    }
+  }
+}
