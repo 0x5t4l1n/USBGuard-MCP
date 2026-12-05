@@ -11,6 +11,7 @@ Intelligent USB security through the Model Context Protocol.
 [![PyPI](https://img.shields.io/pypi/v/usbguard-mcp)](https://pypi.org/project/usbguard-mcp/)
 [![Python](https://img.shields.io/pypi/pyversions/usbguard-mcp)](https://pypi.org/project/usbguard-mcp/)
 [![License: MIT](https://img.shields.io/github/license/0x5t4l1n/USBGuard-MCP)](LICENSE)
+[![MCP Registry](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.modelcontextprotocol.io%2Fv0.1%2Fservers%3Fsearch%3Dio.github.0x5t4l1n%2Fusbguard-mcp&query=%24.servers%5B0%5D.server.version&label=MCP%20Registry&prefix=v)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.0x5t4l1n/usbguard-mcp)
 
 mcp-name: io.github.0x5t4l1n/usbguard-mcp
 
@@ -91,6 +92,14 @@ usbguard-mcp --mock             # try synthetic data, no USBGuard needed
 ```
 
 From a checkout: `uv sync && uv run usbguard-mcp`. See [docs/installation.md](docs/installation.md).
+
+## Official MCP Registry
+
+Listed on the [official MCP Registry](https://registry.modelcontextprotocol.io/) as
+`io.github.0x5t4l1n/usbguard-mcp` (PyPI package, STDIO). Registry data for this server:
+[`/v0.1/servers?search=io.github.0x5t4l1n/usbguard-mcp`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.0x5t4l1n/usbguard-mcp).
+The registry documents no official badge, so the badge above is a generic shields.io badge that reads
+the registry API live. The registry stores metadata only; the package is installed from PyPI.
 
 ## Quick start
 

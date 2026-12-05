@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.0x5t4l1n/usbguard-mcp",
+  "title": "USBGuard-MCP",
+  "description": "Read-only MCP server for Linux USB security: inspect USBGuard devices, audit policy, watch events.",
+  "repository": {
+    "url": "https://github.com/0x5t4l1n/USBGuard-MCP",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/0x5t4l1n/USBGuard-MCP",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "usbguard-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

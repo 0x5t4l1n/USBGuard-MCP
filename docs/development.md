@@ -28,3 +28,11 @@ See the README table. Facts verified against upstream: rule language, default `e
 first-match-wins, IPC ACL privileges, `add-user` flags (man pages on Fedora, USBGuard 1.1.4), and
 `watch` output (upstream `IPCSignalWatcher.cpp`). Not verified: behaviour on a live daemon,
 other distributions, other USBGuard versions.
+
+## MCP Registry (maintainers)
+`server.json` describes the registry entry. Ownership is proven by the `mcp-name: io.github.0x5t4l1n/usbguard-mcp`
+line in `README.md`, which PyPI publishes as the package description: **keep that line on its own line**, and
+note a README change only reaches the registry check with the next PyPI release. To update the listing:
+bump `version` in `server.json` and `pyproject.toml` together, publish to PyPI first, then
+`mcp-publisher validate && mcp-publisher login github && mcp-publisher publish`.
+The registry does not host packages and stores no credentials from this project.

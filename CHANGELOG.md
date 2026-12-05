@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `server.json` and listing on the official MCP Registry as `io.github.0x5t4l1n/usbguard-mcp`
+  (metadata only; the PyPI 0.1.0 package is unchanged).
+
 ## [0.1.0] - 2026-12-06
 
 Initial, read-only release.
