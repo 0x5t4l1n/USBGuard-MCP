@@ -4,16 +4,21 @@
 
 # USBGuard-MCP
 
-Intelligent USB security through the Model Context Protocol.
+<p align="center"><strong>Intelligent USB security through the Model Context Protocol.</strong></p>
 
-[![CI](https://github.com/0x5t4l1n/USBGuard-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/0x5t4l1n/USBGuard-MCP/actions/workflows/ci.yml)
-[![Security](https://github.com/0x5t4l1n/USBGuard-MCP/actions/workflows/security.yml/badge.svg)](https://github.com/0x5t4l1n/USBGuard-MCP/actions/workflows/security.yml)
-[![PyPI](https://img.shields.io/pypi/v/usbguard-mcp)](https://pypi.org/project/usbguard-mcp/)
-[![Python](https://img.shields.io/pypi/pyversions/usbguard-mcp)](https://pypi.org/project/usbguard-mcp/)
-[![License: MIT](https://img.shields.io/github/license/0x5t4l1n/USBGuard-MCP)](LICENSE)
-[![MCP Registry](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.modelcontextprotocol.io%2Fv0.1%2Fservers%3Fsearch%3Dio.github.0x5t4l1n%2Fusbguard-mcp&query=%24.servers%5B0%5D.server.version&label=MCP%20Registry&prefix=v)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.0x5t4l1n/usbguard-mcp)
+<p align="center">
+  <a href="https://github.com/0x5t4l1n/USBGuard-MCP/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/0x5t4l1n/USBGuard-MCP/ci.yml?branch=main&label=CI&style=flat"></a>
+  <a href="https://github.com/0x5t4l1n/USBGuard-MCP/actions/workflows/security.yml"><img alt="Security" src="https://img.shields.io/github/actions/workflow/status/0x5t4l1n/USBGuard-MCP/security.yml?branch=main&label=Security&style=flat"></a>
+  <a href="https://github.com/0x5t4l1n/USBGuard-MCP/releases"><img alt="Release" src="https://img.shields.io/github/v/release/0x5t4l1n/USBGuard-MCP?style=flat&label=release"></a>
+  <a href="https://github.com/users/0x5t4l1n/packages/container/package/usbguard-mcp"><img alt="GHCR" src="https://img.shields.io/badge/ghcr.io-usbguard--mcp-2496ED?logo=docker&logoColor=white&style=flat"></a>
+  <a href="https://github.com/0x5t4l1n/USBGuard-MCP/actions/workflows/docker-publish.yml"><img alt="Docker publish" src="https://img.shields.io/github/actions/workflow/status/0x5t4l1n/USBGuard-MCP/docker-publish.yml?label=Docker%20publish&style=flat"></a>
+  <a href="https://pypi.org/project/usbguard-mcp/"><img alt="PyPI" src="https://img.shields.io/pypi/v/usbguard-mcp?style=flat&label=PyPI"></a>
+  <a href="https://github.com/0x5t4l1n/USBGuard-MCP/blob/main/pyproject.toml"><img alt="Python" src="https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13-blue?style=flat"></a>
+  <a href="https://github.com/0x5t4l1n/USBGuard-MCP/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/0x5t4l1n/USBGuard-MCP?style=flat"></a>
+  <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.0x5t4l1n/usbguard-mcp"><img alt="MCP Registry" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.modelcontextprotocol.io%2Fv0.1%2Fservers%3Fsearch%3Dio.github.0x5t4l1n%2Fusbguard-mcp&query=%24.servers%5B0%5D.server.version&label=MCP%20Registry&prefix=v&style=flat"></a>
+</p>
 
-mcp-name: io.github.0x5t4l1n/usbguard-mcp
+<!-- mcp-name: io.github.0x5t4l1n/usbguard-mcp -->
 
 USBGuard-MCP is an **independent, read-only** [MCP](https://modelcontextprotocol.io/) server that
 lets AI agents inspect [USBGuard](https://usbguard.github.io/): list devices, analyze the
@@ -90,6 +95,19 @@ uvx usbguard-mcp --version      # run without installing (needs uv)
 pip install usbguard-mcp        # or install into an environment
 usbguard-mcp --mock             # try synthetic data, no USBGuard needed
 ```
+
+### Docker (GHCR)
+
+```bash
+docker pull ghcr.io/0x5t4l1n/usbguard-mcp:0.1.0
+docker run --rm -i --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges ghcr.io/0x5t4l1n/usbguard-mcp:0.1.0 --mock
+```
+
+Talking to the real daemon needs `--network host --ipc host` and a non-root `--user` that has a read-only USBGuard
+IPC ACL entry, because USBGuard uses an abstract socket plus `/dev/shm` instead of a socket file. That is a real
+isolation trade-off; read [docs/docker.md](docs/docker.md) before using it. Never use `--privileged`, never mount
+the Docker socket or host directories, and never give the ACL entry `modify`.
 
 From a checkout: `uv sync && uv run usbguard-mcp`. See [docs/installation.md](docs/installation.md).
 

@@ -1,6 +1,7 @@
 """MCP protocol smoke test over a real STDIO subprocess (mock backend, no USBGuard needed).
 
-Usage: python scripts/smoke_stdio.py /path/to/usbguard-mcp
+Usage: python scripts/smoke_stdio.py /path/to/usbguard-mcp [args...]
+Extra arguments replace the default `--mock` (for example `docker run --rm -i IMAGE --mock`).
 """
 
 import asyncio
@@ -12,8 +13,8 @@ from fastmcp.client.transports import StdioTransport
 EXPECTED_TOOLS = 32
 
 
-async def main(executable: str) -> None:
-    async with Client(StdioTransport(executable, ["--mock"])) as client:
+async def main(executable: str, args: list[str]) -> None:
+    async with Client(StdioTransport(executable, args)) as client:
         tools = await client.list_tools()
         assert len(tools) == EXPECTED_TOOLS, f"expected {EXPECTED_TOOLS} tools, got {len(tools)}"
         info = (await client.call_tool("get_server_info", {})).structured_content
@@ -23,4 +24,4 @@ async def main(executable: str) -> None:
     print(f"OK: {len(tools)} tools, read-only, synthetic mock data")
 
 
-asyncio.run(main(sys.argv[1]))
+asyncio.run(main(sys.argv[1], sys.argv[2:] or ["--mock"]))

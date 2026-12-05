@@ -1,0 +1,111 @@
+name: Docker publish
+# Builds, tests and scans the container image, then publishes it to GHCR with the repository GITHUB_TOKEN.
+# Runs when a GitHub release is published, or manually for an existing version (never from a branch other than main).
+# No registry password or personal token is used; the token only gets packages:write for this one job.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish; must equal the version in pyproject.toml (for example 0.1.0)"
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: docker-publish
+  cancel-in-progress: false
+env:
+  IMAGE: ghcr.io/0x5t4l1n/usbguard-mcp
+jobs:
+  image:
+    name: Build, test, scan and push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Version must match pyproject, the ref must be on main, releases must be stable
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          if [ "$EVENT" = release ]; then
+            test "$TAG" = "v$version" || { echo "tag $TAG != v$version"; exit 1; }
+            test "$PRERELEASE" = false || { echo "pre-releases are not published"; exit 1; }
+          else
+            test "$INPUT_VERSION" = "$version" || { echo "input $INPUT_VERSION != $version"; exit 1; }
+          fi
+          printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "not a stable version"; exit 1; }
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "ref is not on main"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=USBGuard-MCP
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=MIT
+      - name: Build for testing (not pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: usbguard-mcp:test
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.version.outputs.version }}
+            REVISION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Image runs as non-root, reports the right version, and speaks MCP over STDIO (mock, no network)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          test "$(docker run --rm --entrypoint id usbguard-mcp:test -u)" != 0
+          test "$(docker run --rm usbguard-mcp:test --version)" = "usbguard-mcp $VERSION"
+          docker run --rm --entrypoint sh usbguard-mcp:test -c 'test ! -e /usr/sbin/usbguard-daemon'
+          uv sync --locked
+          uv run python scripts/smoke_stdio.py docker run --rm -i --network none --read-only \
+            --cap-drop ALL --security-opt no-new-privileges usbguard-mcp:test --mock
+      - name: Scan image (fails on fixable HIGH or CRITICAL findings, secrets or misconfiguration)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: usbguard-mcp:test
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push to GHCR
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.version.outputs.version }}
+            REVISION=${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha

@@ -50,3 +50,23 @@ jobs:
             "v-$kind/bin/usbguard-mcp" --version
           done
           uv run python scripts/smoke_stdio.py "$PWD/v-whl/bin/usbguard-mcp"
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: docker build -t usbguard-mcp:ci .
+      - name: Non-root, STDIO MCP in a network-less read-only container (mock; the daemon is never needed in CI)
+        run: |
+          test "$(docker run --rm --entrypoint id usbguard-mcp:ci -u)" != 0
+          uv sync --locked
+          uv run python scripts/smoke_stdio.py docker run --rm -i --network none --read-only \
+            --cap-drop ALL --security-opt no-new-privileges usbguard-mcp:ci --mock
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: usbguard-mcp:ci
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

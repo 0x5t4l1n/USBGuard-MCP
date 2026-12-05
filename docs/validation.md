@@ -68,3 +68,24 @@ Claude Desktop and VS Code configuration examples are **untested**.
 Other distributions and USBGuard versions; `actionlint` on the workflows; Claude Desktop and VS Code;
 `ImplicitPolicyTarget` evaluation (config is root-only); rejected devices on real hardware (none
 occurred); anything on macOS/Windows (unsupported).
+
+## Container image (2026-12-06)
+
+Image built from this repository (Alpine 3.24, Python 3.13, USBGuard client 1.1.4), tested on the same Fedora KDE
+laptop against the live 1.1.4 daemon. Docker 29, rootful, no user-namespace remapping.
+
+| Check | Result |
+| --- | --- |
+| Mock, MCP over STDIO, `--network none --read-only --cap-drop ALL` | 32 tools, read-only, synthetic data |
+| Real daemon, host network + IPC, ACL user, read-only rootfs, caps dropped, 64 pids, 256 MB | live, not synthetic, 8 devices |
+| Same, UID not in the daemon ACL (`65534`, `10001`) | `PERMISSION_DENIED` (no mock fallback) |
+| Default namespaces (no host network/IPC) | `DAEMON_UNAVAILABLE` (no mock fallback) |
+| Host network only, without host IPC | connection fails (`/dev/shm` differs) |
+| Image contents | runs as UID 10001; no daemon, `apk` or `pip` |
+| Trivy (vuln, secret, misconfig) | no HIGH/CRITICAL findings and no secrets; none at any severity after `apk upgrade` |
+
+The first scan of the first build found fixable HIGH findings (OpenSSL, BusyBox, and `pip`'s vendored copies of
+urllib3, msgpack and setuptools); they were fixed by upgrading Alpine packages at build time and removing `pip` and
+`ensurepip` from the runtime image. Not tested: rootless Podman, a dedicated non-login UID, arm64, other USBGuard
+versions. Write operations were not attempted against the live daemon from the container; the ACL grants only
+`Devices=list,listen` and `Policy=list`, and the earlier native test showed write operations denied.

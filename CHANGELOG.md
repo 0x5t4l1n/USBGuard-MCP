@@ -7,6 +7,9 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Container image `ghcr.io/0x5t4l1n/usbguard-mcp` (Dockerfile, `docker-publish.yml`, `docs/docker.md`, CI image
+  build, test and Trivy scan). Real-daemon access needs host network and IPC namespaces; see the docs.
+- `scripts/smoke_live.py`; `scripts/smoke_stdio.py` accepts a custom command.
 - `server.json` and listing on the official MCP Registry as `io.github.0x5t4l1n/usbguard-mcp`
   (metadata only; the PyPI 0.1.0 package is unchanged).
 
