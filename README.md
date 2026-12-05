@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/0x5t4l1n/USBGuard-MCP/main/docs/assets/banner.png" alt="USBGuard-MCP: secure, read-only USB security for AI agents" width="100%">
+</p>
+
 # USBGuard-MCP
 
 Intelligent USB security through the Model Context Protocol.
