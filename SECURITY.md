@@ -12,3 +12,7 @@ acknowledgement within a few days; this is a volunteer project and no SLA is off
 USBGuard-MCP 0.1.0 is **read-only by design**. Anything that lets a tool authorize, block, reject,
 or change USBGuard devices/policy, run arbitrary commands, escalate privileges, or leak redacted
 identifiers is in scope. See `docs/threat-model.md`.
+
+## Contact
+
+Security reports: support@w4nn4d13.in
