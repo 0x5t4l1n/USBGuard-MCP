@@ -1,0 +1,10 @@
+/* Teal taken from the project banner. White header text on #00796b is 5.32:1 (WCAG AA);
+   the dark scheme uses a lighter teal for links (8.65:1 on the slate background). */
+:root, [data-md-color-scheme="default"], [data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #00796b;
+  --md-primary-fg-color--light: #26a69a;
+  --md-primary-fg-color--dark: #00695c;
+  --md-accent-fg-color: #00796b;
+}
+[data-md-color-scheme="default"] { --md-typeset-a-color: #00796b; }
+[data-md-color-scheme="slate"] { --md-typeset-a-color: #2dd4bf; --md-accent-fg-color: #2dd4bf; }

@@ -1,0 +1,91 @@
+site_name: USBGuard-MCP
+site_description: "A read-only Model Context Protocol server that lets AI agents inspect USBGuard devices, audit policy and review USB events on Linux."
+site_url: https://usbguard.w4nn4d13.in/
+site_author: Stalin S
+repo_url: https://github.com/0x5t4l1n/USBGuard-MCP
+repo_name: 0x5t4l1n/USBGuard-MCP
+edit_uri: edit/main/docs/
+copyright: MIT License. Copyright (C) 2026 Stalin S
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: en
+  favicon: assets/favicon.svg
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/0x5t4l1n/USBGuard-MCP
+      name: USBGuard-MCP on GitHub
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/usbguard-mcp/
+      name: usbguard-mcp on PyPI
+    - icon: fontawesome/brands/docker
+      link: https://github.com/users/0x5t4l1n/packages/container/package/usbguard-mcp
+      name: Docker image on GHCR
+
+nav:
+  - Overview: index.md
+  - Getting started: getting-started.md
+  - Usage:
+      - Tools and example prompts: usage.md
+      - Tool reference: tools.md
+      - Configuration: configuration.md
+      - Permissions: permissions.md
+      - Docker: docker.md
+      - Troubleshooting: troubleshooting.md
+  - Install USBGuard: installation.md
+  - Design:
+      - Architecture: architecture.md
+      - Threat model: threat-model.md
+      - Validation record: validation.md
+  - Development: development.md
+  - Limitations and roadmap: about.md
+  - Changelog: changelog.md
+  - Security policy: security.md
