@@ -3,7 +3,6 @@
 </p>
 
 # USBGuard-MCP
-
 <p align="center"><strong>Intelligent USB security through the Model Context Protocol.</strong></p>
 
 <p align="center">
@@ -16,6 +15,7 @@
   <a href="https://github.com/0x5t4l1n/USBGuard-MCP/blob/main/pyproject.toml"><img alt="Python" src="https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13-blue?style=flat"></a>
   <a href="https://github.com/0x5t4l1n/USBGuard-MCP/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/0x5t4l1n/USBGuard-MCP?style=flat"></a>
   <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.0x5t4l1n/usbguard-mcp"><img alt="MCP Registry" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.modelcontextprotocol.io%2Fv0.1%2Fservers%3Fsearch%3Dio.github.0x5t4l1n%2Fusbguard-mcp&query=%24.servers%5B0%5D.server.version&label=MCP%20Registry&prefix=v&style=flat"></a>
+  <a href="https://m8ven.ai/mcp/0x5t4l1n-usbguard-mcp-skx9p3?s=readme"><img alt="M8ven Score" src="https://m8ven.ai/badge/mcp/0x5t4l1n-usbguard-mcp-skx9p3?v=418704f096031640b542bcf99a8385a4"></a>
 </p>
 
 <!-- mcp-name: io.github.0x5t4l1n/usbguard-mcp -->
